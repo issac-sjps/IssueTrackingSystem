@@ -1,273 +1,376 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>問題回報系統</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --bg: #080b10; --bg2: #0f1318; --bg3: #161b22;
-      --border: #21262d; --border2: #30363d;
-      --text: #e6edf3; --text2: #8b949e; --text3: #484f58;
-      --accent: #58a6ff; --accent2: #1f6feb;
-      --green: #3fb950; --orange: #d29922; --red: #f85149;
-      --radius: 10px; --radius-sm: 6px;
-    }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', sans-serif; font-size: 21px; line-height: 1.6; min-height: 100vh; }
-    ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
-    nav { background: rgba(8,11,16,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
-    .nav-inner { max-width: 960px; margin: 0 auto; padding: 0 20px; height: 56px; display: flex; align-items: center; justify-content: space-between; }
-    .logo { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); }
-    .nav-links { display: flex; gap: 4px; align-items: center; }
-    .nav-btn { background: none; border: none; padding: 6px 14px; border-radius: var(--radius-sm); color: var(--text2); font-family: 'Noto Sans TC', sans-serif; font-size: 20px; cursor: pointer; transition: all .15s; }
-    .nav-btn:hover, .nav-btn.active { color: var(--text); background: var(--bg3); }
-    .nav-btn.active { color: var(--accent); }
-    .page { max-width: 960px; margin: 0 auto; padding: 40px 20px 80px; }
-    .hidden { display: none !important; }
-    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: var(--radius-sm); font-family: 'Noto Sans TC', sans-serif; font-size: 20px; font-weight: 500; cursor: pointer; border: none; transition: all .2s; }
-    .btn-primary { background: var(--accent2); color: #fff; }
-    .btn-primary:hover { background: #388bfd; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(88,166,255,.25); }
-    .btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
-    .btn-ghost:hover { background: var(--bg3); color: var(--text); }
-    .btn-success { background: #196c2e; color: var(--green); border: 1px solid #238636; }
-    .btn-success:hover { background: #238636; }
-    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none !important; }
-    .btn-sm { padding: 5px 12px; font-size: 13px; }
-    .form-group { margin-bottom: 18px; }
-    label { font-size: 19px; color: var(--text2); display: block; margin-bottom: 7px; font-weight: 500; }
-    input, textarea, select { width: 100%; padding: 10px 14px; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); font-family: 'Noto Sans TC', sans-serif; font-size: 20px; outline: none; transition: border-color .2s; }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    textarea { resize: vertical; min-height: 110px; }
-    select option { background: var(--bg3); }
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 20px; font-size: 18px; font-weight: 500; }
-    .badge-pending { background: rgba(210,153,34,.1); color: var(--orange); border: 1px solid rgba(210,153,34,.25); }
-    .badge-resolved { background: rgba(63,185,80,.1); color: var(--green); border: 1px solid rgba(63,185,80,.25); }
-    .cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .cat-pill { padding: 8px 16px; border-radius: 20px; font-size: 19px; cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); transition: all .15s; }
-    .cat-pill.selected { border-color: var(--accent); background: rgba(88,166,255,.1); color: var(--accent); }
-    .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
-    .tab { background: none; border: none; padding: 10px 18px; font-size: 20px; font-weight: 500; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .15s; font-family: 'Noto Sans TC', sans-serif; }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-    .report-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 10px; cursor: pointer; transition: border-color .15s; }
-    .report-card:hover { border-color: var(--border2); }
-    .report-card.open { border-color: var(--border2); }
-    .report-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .report-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
-    .report-title { font-size: 21px; font-weight: 600; margin-bottom: 3px; }
-    .report-preview { font-size: 19px; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .report-body { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .report-desc { font-size: 20px; color: var(--text2); white-space: pre-wrap; line-height: 1.75; }
-    .admin-reply-box { margin-top: 14px; padding: 14px 16px; background: rgba(63,185,80,.05); border: 1px solid rgba(63,185,80,.2); border-radius: var(--radius-sm); }
-    .admin-reply-label { font-size: 12px; color: var(--green); font-weight: 600; margin-bottom: 6px; }
-    .admin-reply-text { font-size: 20px; white-space: pre-wrap; line-height: 1.7; }
-    .report-time { font-size: 12px; color: var(--text3); font-family: 'IBM Plex Mono', monospace; white-space: nowrap; }
-    .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
-    .stat-chip { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 18px; display: flex; align-items: center; gap: 10px; }
-    .stat-num { font-family: 'IBM Plex Mono', monospace; font-size: 30px; font-weight: 600; }
-    .admin-grid { display: grid; grid-template-columns: 1fr 380px; gap: 16px; }
-    .detail-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
-    .info-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 19px; }
-    .info-row:last-child { border-bottom: none; }
-    .info-label { color: var(--text3); flex-shrink: 0; }
-    .info-val { color: var(--text); text-align: right; word-break: break-all; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
-    #toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
-    .toast { padding: 11px 18px; border-radius: var(--radius-sm); font-size: 20px; font-weight: 500; min-width: 200px; box-shadow: 0 4px 20px rgba(0,0,0,.5); animation: fadeUp .3s ease; }
-    .toast-ok { background: #0d2119; color: var(--green); border: 1px solid rgba(63,185,80,.3); }
-    .toast-err { background: #200d0d; color: var(--red); border: 1px solid rgba(248,81,73,.3); }
-    .spinner { width: 18px; height: 18px; border: 2px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
-    .empty { text-align: center; padding: 60px 20px; color: var(--text3); }
-    .empty-icon { font-size: 40px; margin-bottom: 12px; }
-    #loader { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9998; transition: opacity .4s; }
-    #loader.done { opacity: 0; pointer-events: none; }
-    .search-row { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-    .search-row input { flex: 1; min-width: 160px; }
-    .search-row select { width: auto; min-width: 120px; }
-    hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
-    /* LIGHTBOX */
-    #lightbox { position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s; }
-    #lightbox.open { opacity:1;pointer-events:all; }
-    #lightbox-img { max-width:90vw;max-height:88vh;border-radius:10px;box-shadow:0 8px 48px rgba(0,0,0,.8); }
-    #lightbox-close { position:fixed;top:20px;right:24px;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:24px;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center; }
-    #lightbox-close:hover { background:rgba(255,255,255,.25); }
-    #lightbox-prev, #lightbox-next { position:fixed;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:none;color:#fff;font-size:22px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center; }
-    #lightbox-prev { left:20px; } #lightbox-next { right:20px; }
-    #lightbox-prev:hover, #lightbox-next:hover { background:rgba(255,255,255,.25); }
-    #lightbox-counter { position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-family:'IBM Plex Mono',monospace;font-size:13px; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .fade-in { animation: fadeUp .35s ease forwards; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 200; display: flex; align-items: center; justify-content: center; }
-    @media (max-width: 700px) { .admin-grid { grid-template-columns: 1fr; } .detail-panel { position: static; max-height: none; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>問題回報系統</title>
+<meta name="description" content="網站、App 或設備有問題，在這裡回報即可。回報不需具名，管理員會盡快處理並更新狀態。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0f17; --bg2:#111827; --card:#151d2e; --card2:#1a2438; --bg3:#1e2a42;
+    --border:#24304a; --border2:#33456b; --text:#eef2f9; --text2:#9fb0c9; --text3:#64748f;
+    --accent:#5b8cff; --accent2:#8b5cf6; --green:#34d399; --orange:#fbbf24; --red:#f87171;
+    --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  [data-theme="light"]{
+    --bg:#f4f6fb; --bg2:#ffffff; --card:#ffffff; --card2:#eef2fa; --bg3:#e4ebf7;
+    --border:#dbe3f0; --border2:#bccbe4; --text:#16213a; --text2:#51637f; --text3:#8a9bb5;
+    --accent:#2563eb; --accent2:#7c3aed; --green:#059669; --orange:#d97706; --red:#dc2626;
+    --shadow:0 10px 30px rgba(30,50,100,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:16px;line-height:1.65;min-height:100vh}
+  a{color:var(--accent);text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  .hidden{display:none!important}
+  .wrap{max-width:960px;margin:0 auto;padding:0 18px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  /* Loader */
+  #loader{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+  #loader.done{opacity:0;pointer-events:none}
+  .spinner{width:18px;height:18px;border:2.5px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-3px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+  .nav-in{max-width:960px;margin:0 auto;padding:0 18px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:18px;letter-spacing:.5px;cursor:pointer;white-space:nowrap}
+  .logo-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 14px rgba(91,140,255,.4)}
+  .nav-links{display:flex;gap:4px;align-items:center;overflow-x:auto}
+  .nav-btn{background:none;border:none;color:var(--text2);font-size:14.5px;font-weight:500;padding:8px 12px;border-radius:9px;transition:.15s;white-space:nowrap}
+  .nav-btn:hover{color:var(--text);background:var(--card2)}
+  .nav-btn.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  .icon-btn{background:var(--card);border:1px solid var(--border);color:var(--text2);width:36px;height:36px;border-radius:9px;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  /* Hero / stats */
+  .hero{margin:28px 0 20px;padding:30px 28px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,var(--card)),color-mix(in srgb,var(--accent2) 16%,var(--card)));border:1px solid var(--border);box-shadow:var(--shadow)}
+  .hero h1{font-size:28px;font-weight:900;margin-bottom:8px}
+  .hero p{color:var(--text2);max-width:580px;font-size:15px}
+  .cta{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:11px;padding:11px 20px;font-size:15px;font-weight:700;transition:.15s}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 18px rgba(91,140,255,.35)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-success{background:var(--green);color:#06281c}
+  [data-theme="light"] .btn-success{color:#fff}
+  .btn-ghost{background:var(--card);color:var(--text2);border:1px solid var(--border)}
+  .btn-ghost:hover{color:var(--text)}
+  .btn-sm{padding:7px 13px;font-size:13.5px;border-radius:9px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .stat{background:color-mix(in srgb,var(--card) 75%,transparent);border:1px solid var(--border);border-radius:12px;padding:10px 16px;display:flex;align-items:baseline;gap:8px}
+  .stat b{font-size:22px;font-weight:900;font-family:'IBM Plex Mono',monospace}
+  .stat span{font-size:13px;color:var(--text2)}
+  .stat .dot{width:8px;height:8px;border-radius:50%;align-self:center}
+
+  /* Toolbar / tabs */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+  .toolbar input,.toolbar select{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 13px;font-size:14px;font-family:inherit;outline:none}
+  .toolbar input{flex:1;min-width:170px}
+  .toolbar input:focus,.toolbar select:focus{border-color:var(--accent)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tab{background:var(--card);border:1px solid var(--border);color:var(--text2);padding:8px 18px;border-radius:999px;font-size:14px;font-weight:700}
+  .tab.active{color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+  .tab .n{opacity:.85;font-weight:500;margin-left:4px}
+
+  /* Cards */
+  .rcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.12);transition:.15s;animation:fadein .3s both}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .rcard:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+  .rcard.clickable{cursor:pointer}
+  .rcard-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid}
+  .b-pending{color:var(--orange);border-color:color-mix(in srgb,var(--orange) 40%,transparent);background:color-mix(in srgb,var(--orange) 10%,transparent)}
+  .b-resolved{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
+  .b-target{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+  .b-cat{color:var(--text2);border-color:var(--border);background:var(--card2)}
+  .rtitle{font-size:17px;font-weight:700}
+  .rdesc{color:var(--text2);font-size:14.5px;margin-top:5px;white-space:pre-wrap;word-break:break-word}
+  .rpreview{color:var(--text2);font-size:14px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .rtime{color:var(--text3);font-size:12.5px;white-space:nowrap;padding-top:3px;text-align:right}
+  .expand-hint{font-size:11.5px;color:var(--text3);margin-top:3px}
+  .rurl{display:inline-block;margin-top:7px;font-size:13.5px;word-break:break-all}
+  .reply{margin-top:13px;padding:12px 15px;border-radius:12px;background:color-mix(in srgb,var(--green) 7%,transparent);border:1px solid color-mix(in srgb,var(--green) 25%,transparent)}
+  .reply .rl{font-size:12px;font-weight:900;color:var(--green);letter-spacing:1px;margin-bottom:4px}
+  .reply .rt{font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .reply .rmeta{font-size:12px;color:var(--text3);margin-top:8px}
+  .resolved-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .resolved-grid .reply-side{border-left:1px solid var(--border);padding-left:18px}
+  .thumbs{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+  .thumbs img{width:96px;height:72px;object-fit:cover;border-radius:9px;border:1px solid var(--border);cursor:pointer}
+  .empty{text-align:center;padding:56px 20px;color:var(--text3)}
+  .empty .e-ico{font-size:42px;margin-bottom:10px}
+
+  /* Pages & form */
+  .page{display:none;padding:8px 0 70px}
+  .page.show{display:block}
+  .form-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;box-shadow:var(--shadow);max-width:690px}
+  .step{margin-bottom:24px}
+  .step-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .step-n{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-t{font-weight:900;font-size:16.5px}
+  .step-s{color:var(--text3);font-size:13px;margin-left:auto}
+  .type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .type-card{border:1.5px solid var(--border);background:var(--card2);border-radius:14px;padding:16px 10px;text-align:center;transition:.15s;color:var(--text)}
+  .type-card:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
+  .type-card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+  .type-card .ti{font-size:27px;display:block;margin-bottom:5px}
+  .type-card .tn{font-weight:900;font-size:15.5px}
+  .type-card .td{font-size:12px;color:var(--text3);margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{border:1.5px solid var(--border);background:var(--card2);color:var(--text2);padding:8px 15px;border-radius:999px;font-size:14px;font-weight:500;transition:.13s}
+  .chip:hover{color:var(--text)}
+  .chip.sel{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-weight:700}
+  .chips-hint{color:var(--text3);font-size:13.5px;margin-top:12px}
+  label.f{display:block;font-size:14px;font-weight:700;color:var(--text2);margin-bottom:7px}
+  .fg{margin-bottom:16px}
+  input.t,textarea.t{width:100%;background:var(--card2);border:1.5px solid var(--border);color:var(--text);border-radius:11px;padding:11px 14px;font-size:15px;font-family:inherit;outline:none;transition:.13s}
+  input.t:focus,textarea.t:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+  textarea.t{min-height:110px;resize:vertical}
+  .count{float:right;font-size:12px;color:var(--text3);font-weight:400}
+  .drop{border:2px dashed var(--border);border-radius:13px;padding:22px;text-align:center;color:var(--text2);cursor:pointer;background:var(--card2);transition:.13s;font-size:14px}
+  .drop:hover,.drop.over{border-color:var(--accent);color:var(--text)}
+  .drop .di{font-size:27px;display:block;margin-bottom:5px}
+  .prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .prev .pi{position:relative}
+  .prev img{width:88px;height:66px;object-fit:cover;border-radius:9px;border:1px solid var(--border)}
+  .prev .rm{position:absolute;top:-7px;right:-7px;width:21px;height:21px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:12px;line-height:1}
+  .err{display:none;background:color-mix(in srgb,var(--red) 10%,transparent);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);color:var(--red);border-radius:11px;padding:11px 15px;font-size:14px;margin-bottom:14px}
+  .done{text-align:center;padding:44px 24px}
+  .done .di{font-size:52px;margin-bottom:12px}
+  .summary{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:14px;color:var(--text2);margin:16px 0;text-align:left}
+  .summary b{color:var(--text)}
+
+  /* Admin */
+  .admin-grid{display:grid;grid-template-columns:1fr 400px;gap:16px;align-items:start}
+  .detail{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:sticky;top:76px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  .detail h3{font-size:15px;font-weight:900;margin-bottom:12px}
+  .info-row{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13.5px}
+  .info-row:last-child{border-bottom:none}
+  .info-label{color:var(--text3);flex-shrink:0}
+  .info-val{color:var(--text);text-align:right;word-break:break-all}
+  .sec-label{font-size:11.5px;color:var(--text3);font-weight:900;letter-spacing:1px;margin:16px 0 8px;text-transform:uppercase}
+  .login-card{max-width:420px;margin:60px auto;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:34px 28px;text-align:center;box-shadow:var(--shadow)}
+
+  /* Analytics */
+  .ana-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .ana-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center}
+  .ana-card .ai{font-size:22px;margin-bottom:5px}
+  .ana-card .av{font-family:'IBM Plex Mono',monospace;font-size:23px;font-weight:600}
+  .ana-card .al{font-size:12px;color:var(--text3);margin-top:3px}
+  .ana-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .ana-panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .ana-panel h4{font-size:12.5px;font-weight:900;color:var(--text3);letter-spacing:1px;margin-bottom:14px;text-transform:uppercase}
+  .bar-row{margin-bottom:11px}
+  .bar-row .bl{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:4px}
+  .bar-row .bl span:last-child{color:var(--text3);font-size:12px}
+  .bar-track{height:7px;background:var(--border);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px}
+  .hour-chart{display:flex;align-items:flex-end;gap:3px;height:64px}
+  .hour-chart .hb{flex:1;border-radius:2px 2px 0 0;background:var(--accent);min-height:3px}
+  .day-chart{display:flex;gap:8px}
+  .day-chart .dc{flex:1;text-align:center}
+  .day-chart .dtrack{height:64px;background:var(--bg3);border-radius:5px;display:flex;align-items:flex-end;overflow:hidden}
+  .day-chart .dfill{width:100%;border-radius:2px}
+
+  /* Lightbox */
+  #lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:150;display:none;align-items:center;justify-content:center}
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:92vw;max-height:86vh;border-radius:10px}
+  .lb-btn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:none;width:42px;height:42px;border-radius:50%;font-size:19px;display:flex;align-items:center;justify-content:center}
+  #lightbox-close{top:18px;right:18px}
+  #lightbox-prev{left:14px;top:50%;transform:translateY(-50%)}
+  #lightbox-next{right:14px;top:50%;transform:translateY(-50%)}
+  #lightbox-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px}
+
+  footer{border-top:1px solid var(--border);margin-top:40px;padding:22px 0 34px;color:var(--text3);font-size:13px}
+  .foot-in{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  #toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .toast{background:var(--card2);color:var(--text);border:1px solid var(--border);padding:12px 20px;border-radius:12px;font-size:14.5px;font-weight:500;box-shadow:var(--shadow);animation:fadein .2s both}
+  .toast-err{border-color:color-mix(in srgb,var(--red) 50%,transparent);color:var(--red)}
+  @media(max-width:820px){
+    .admin-grid{grid-template-columns:1fr}
+    .detail{position:static}
+    .ana-cols{grid-template-columns:1fr}
+    .resolved-grid{grid-template-columns:1fr}
+    .resolved-grid .reply-side{border-left:none;padding-left:0;border-top:1px solid var(--border);padding-top:14px}
+  }
+  @media(max-width:640px){
+    .hero h1{font-size:23px}.hero{padding:22px 18px}
+    .type-grid{gap:7px}
+    .type-card{padding:12px 4px}.type-card .td{display:none}
+    .form-card{padding:20px 16px}
+    .logo{font-size:16px}
+    .nav-btn{padding:8px 8px;font-size:13.5px}
+  }
+</style>
 </head>
 <body>
-<div id="loader"><div class="spinner" style="width:32px;height:32px;border-width:3px"></div></div>
-<div id="toast-wrap"></div>
 
-<!-- LIGHTBOX -->
-<div id="lightbox">
-  <button id="lightbox-close">✕</button>
-  <button id="lightbox-prev">‹</button>
-  <img id="lightbox-img" src="" alt="">
-  <button id="lightbox-next">›</button>
-  <div id="lightbox-counter"></div>
-</div>
+<div id="loader"><div class="spinner" style="width:30px;height:30px;border-width:3.5px"></div><div style="color:var(--text2);font-size:14px">載入中…</div></div>
 
-<nav>
-  <div class="nav-inner">
-    <div class="logo" onclick="showPage('home')"><div class="logo-dot"></div><span>問題回報系統</span></div>
-    <div class="nav-links">
-      <button class="nav-btn active" id="nav-home" onclick="showPage('home')">首頁</button>
-      <button class="nav-btn" id="nav-report" onclick="showPage('report')">提交回報</button>
-      <button class="nav-btn hidden" id="nav-admin" onclick="showPage('admin')">後台</button>
-      <button class="nav-btn hidden" id="nav-analytics" onclick="showPage('analytics')">📊 數據分析</button>
-      <button class="nav-btn hidden" id="nav-logout" onclick="doLogout()">登出</button>
-      <button class="nav-btn" id="nav-login" onclick="doLogin()" style="font-size:12px;color:var(--text3)">管理員</button>
+<nav><div class="nav-in">
+  <div class="logo" onclick="showPage('home')"><span class="logo-mark">📮</span>問題回報系統</div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="nav-home" onclick="showPage('home')">首頁</button>
+    <button class="nav-btn" id="nav-report" onclick="showPage('report')">提交回報</button>
+    <button class="nav-btn hidden" id="nav-admin" onclick="showPage('admin')">管理員</button>
+    <button class="nav-btn hidden" id="nav-analytics" onclick="showPage('analytics')">數據分析</button>
+    <button class="nav-btn" id="nav-login" onclick="showPage('login')">登入</button>
+    <button class="nav-btn hidden" id="nav-logout" onclick="doLogout()">登出</button>
+    <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="切換深淺色">☀️</button>
+  </div>
+</div></nav>
+
+<!-- HOME -->
+<div class="page show" id="page-home"><div class="wrap">
+  <div class="hero">
+    <h1>問題回報公告欄</h1>
+    <p>網站、App 或設備有問題，在這裡回報即可。回報不需具名，管理員會盡快處理並在這裡更新狀態。（系統會記錄 IP 以防濫用）</p>
+    <div class="cta">
+      <button class="btn btn-primary" onclick="showPage('report')">📝 提交問題回報</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('list-anchor').scrollIntoView({behavior:'smooth'})">查看處理進度</button>
     </div>
+    <div class="stats" id="home-stats"></div>
   </div>
-</nav>
 
-<div id="page-home" class="page">
-  <div class="fade-in" style="margin-bottom:32px">
-    <h1 style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;margin-bottom:8px">問題回報公告欄</h1>
-    <p style="color:var(--text2);font-size:14px">所有回報均為匿名提交，管理員會盡快處理並更新狀態。</p>
-  </div>
-  <div style="margin-bottom:32px">
-    <button onclick="showPage('report')" style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:22px;border-radius:12px;border:none;cursor:pointer;background:linear-gradient(135deg,#1f6feb,#388bfd);color:#fff;font-family:'Noto Sans TC',sans-serif;font-size:18px;font-weight:700;box-shadow:0 4px 24px rgba(88,166,255,0.3);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 32px rgba(88,166,255,0.45)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 24px rgba(88,166,255,0.3)'">
-      <span style="font-size:26px">📝</span>
-      <div style="text-align:left"><div>提交問題回報</div><div style="font-size:13px;font-weight:400;opacity:0.85;margin-top:2px">點此匿名回報問題，管理員將盡快處理</div></div>
-      <span style="margin-left:auto;font-size:20px;opacity:0.8">→</span>
-    </button>
-  </div>
-  <div class="stat-row" id="home-stats"></div>
+  <div id="list-anchor"></div>
   <div class="tabs">
-    <button class="tab active" id="tab-pending" onclick="setHomeTab('pending')">待處理 <span id="cnt-pending" style="margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;background:rgba(210,153,34,.15);color:var(--orange)">0</span></button>
-    <button class="tab" id="tab-resolved" onclick="setHomeTab('resolved')">已解決 <span id="cnt-resolved" style="margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;background:rgba(63,185,80,.12);color:var(--green)">0</span></button>
+    <button class="tab active" id="tab-pending" onclick="setHomeTab('pending')">⏳ 待處理<span class="n" id="cnt-pending"></span></button>
+    <button class="tab" id="tab-resolved" onclick="setHomeTab('resolved')">✅ 已解決<span class="n" id="cnt-resolved"></span></button>
+    <button class="tab" id="tab-all" onclick="setHomeTab('all')">全部</button>
   </div>
-  <div class="search-row">
-    <input type="text" id="home-search" placeholder="搜尋回報內容…" oninput="renderHome()">
+  <div class="toolbar">
+    <input type="text" id="home-search" placeholder="🔍 搜尋回報內容…" oninput="renderHome()">
+    <select id="home-type" onchange="renderHome()">
+      <option value="">所有類型</option><option value="website">🌐 網站</option><option value="app">📱 App</option><option value="other">📦 其他</option>
+    </select>
+    <select id="home-target" onchange="renderHome()"><option value="">所有對象</option></select>
     <select id="home-cat" onchange="renderHome()">
-      <option value="">所有分類</option>
-      <option>設備故障</option><option>環境問題</option><option>安全疑慮</option><option>服務問題</option><option>希望功能新增</option><option>其他</option>
+      <option value="">所有分類</option><option>設備故障</option><option>環境問題</option><option>安全疑慮</option><option>服務問題</option><option>希望功能新增</option><option>其他</option>
     </select>
   </div>
-  <div id="home-list"></div>
-</div>
+  <div id="home-list"><div style="text-align:center;padding:40px"><div class="spinner" style="width:26px;height:26px;border-width:3px"></div></div></div>
+</div></div>
 
-<div id="page-report" class="page hidden">
-  <div style="margin-bottom:28px">
-    <h1 style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;margin-bottom:8px">提交回報</h1>
-    <p style="color:var(--text2);font-size:14px">所有回報均為匿名，請詳細描述問題以便管理員快速處理。</p>
-  </div>
-  <div class="card" style="max-width:620px" id="report-form-wrap">
-    <div class="form-group">
-      <label>問題分類 *</label>
-      <div class="cat-pills" id="cat-pills">
-        <div class="cat-pill" onclick="selectCat(this)" data-val="設備故障">設備故障</div>
-        <div class="cat-pill" onclick="selectCat(this)" data-val="環境問題">環境問題</div>
-        <div class="cat-pill" onclick="selectCat(this)" data-val="安全疑慮">安全疑慮</div>
-        <div class="cat-pill" onclick="selectCat(this)" data-val="服務問題">服務問題</div>
-        <div class="cat-pill" onclick="selectCat(this)" data-val="希望功能新增">希望功能新增</div>
-        <div class="cat-pill" onclick="selectCat(this)" data-val="其他">其他</div>
+<!-- REPORT -->
+<div class="page" id="page-report"><div class="wrap">
+  <h1 style="font-size:24px;font-weight:900;margin:22px 0 6px">提交問題回報</h1>
+  <p style="color:var(--text2);font-size:14.5px;margin-bottom:20px">三個步驟就好：先選問題出在哪裡，再描述狀況。回報不需具名。</p>
+  <div class="form-card" id="report-form-wrap">
+    <div class="err" id="form-err"></div>
+
+    <div class="step">
+      <div class="step-h"><span class="step-n">1</span><span class="step-t">問題出在哪裡？</span><span class="step-s">必填</span></div>
+      <div class="type-grid">
+        <button class="type-card" data-type="website" onclick="selectType('website',this)"><span class="ti">🌐</span><span class="tn">網站</span><div class="td">網頁、論壇、線上工具</div></button>
+        <button class="type-card" data-type="app" onclick="selectType('app',this)"><span class="ti">📱</span><span class="tn">App</span><div class="td">手機 App、擴充套件</div></button>
+        <button class="type-card" data-type="other" onclick="selectType('other',this)"><span class="ti">📦</span><span class="tn">其他</span><div class="td">設備、環境、其他事項</div></button>
       </div>
+      <div id="target-zone"><p class="chips-hint">先選上面的類型，再選是哪一個網站／App。</p></div>
     </div>
-    <div class="form-group">
-      <label>問題標題 * <span id="title-count" style="float:right;font-size:11px;color:var(--text3)">0/80</span></label>
-      <input type="text" id="r-title" maxlength="80" placeholder="簡短描述問題" oninput="document.getElementById('title-count').textContent=this.value.length+'/80'">
+
+    <div class="step">
+      <div class="step-h"><span class="step-n">2</span><span class="step-t">是什麼樣的問題？</span><span class="step-s">必填</span></div>
+      <div class="chips" id="cat-chips"></div>
     </div>
-    <div class="form-group">
-      <label>詳細說明 * <span id="desc-count" style="float:right;font-size:11px;color:var(--text3)">0/1000</span></label>
-      <textarea id="r-desc" maxlength="1000" placeholder="描述問題位置、情況、發生時間…" oninput="document.getElementById('desc-count').textContent=this.value.length+'/1000'"></textarea>
-    </div>
-    <div class="form-group">
-      <label>需要修改的網頁 <span style="font-size:11px;color:var(--text3);margin-left:4px">（選填）</span></label>
-      <input type="text" id="r-url" placeholder="貼上網址或頁面名稱">
-    </div>
-    <div class="form-group">
-      <label>附上圖片 <span style="font-size:11px;color:var(--text3);margin-left:4px">（選填，可貼上或拖曳，最多 3 張）</span></label>
-      <div id="img-drop-zone" style="border:2px dashed var(--border2);border-radius:var(--radius-sm);padding:24px;text-align:center;cursor:pointer;background:var(--bg3);transition:border-color .2s;"
-        ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
-        ondragleave="this.style.borderColor='var(--border2)'"
-        ondrop="handleImgDrop(event)"
-        onclick="document.getElementById('img-file-input').click()">
-        <div style="font-size:28px;margin-bottom:8px">🖼️</div>
-        <div style="font-size:19px;color:var(--text2)">點擊選擇或拖曳圖片至此</div>
-        <div style="font-size:15px;color:var(--text3);margin-top:4px">支援 JPG、PNG、GIF、WebP</div>
-        <input type="file" id="img-file-input" accept="image/*" multiple style="display:none" onchange="handleImgSelect(event)">
+
+    <div class="step" style="margin-bottom:6px">
+      <div class="step-h"><span class="step-n">3</span><span class="step-t">描述問題</span></div>
+      <div class="fg">
+        <label class="f">問題標題 *<span class="count" id="title-count">0/80</span></label>
+        <input class="t" id="r-title" maxlength="80" placeholder="簡短描述問題，例如：座位表印出來標記跑掉" oninput="cnt('r-title','title-count',80)">
       </div>
-      <div style="font-size:15px;color:var(--text3);margin-top:6px;text-align:center">或直接 Ctrl+V 貼上截圖</div>
-      <div id="img-preview-wrap" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"></div>
+      <div class="fg">
+        <label class="f">詳細說明 *<span class="count" id="desc-count">0/1000</span></label>
+        <textarea class="t" id="r-desc" maxlength="1000" placeholder="描述問題位置、情況、發生時間；App 請附手機型號與版本…" oninput="cnt('r-desc','desc-count',1000)"></textarea>
+      </div>
+      <div class="fg">
+        <label class="f">出問題的網頁 <span style="color:var(--text3);font-weight:400">（選填）</span></label>
+        <input class="t" id="r-url" placeholder="貼上網址或頁面名稱">
+      </div>
+      <div class="fg">
+        <label class="f">附上截圖 <span style="color:var(--text3);font-weight:400">（選填，最多 3 張，可拖曳或 Ctrl+V 貼上）</span></label>
+        <div class="drop" id="img-drop-zone" onclick="document.getElementById('file-in').click()">
+          <span class="di">🖼️</span>點擊選擇圖片，或把截圖拖到這裡
+          <input type="file" id="file-in" accept="image/*" multiple style="display:none" onchange="handleImgSelect(event)">
+        </div>
+        <div class="prev" id="img-preview-wrap"></div>
+      </div>
+      <button class="btn btn-primary" id="submit-btn" style="width:100%;justify-content:center;padding:14px;font-size:16px" onclick="submitReport()">📤 提交回報</button>
     </div>
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="submitReport()" id="submit-btn">📤 提交回報</button>
   </div>
-  <div class="card hidden" id="report-done" style="max-width:620px;text-align:center;padding:48px">
-    <div style="font-size:48px;margin-bottom:16px">✅</div>
-    <h2 style="font-size:20px;font-weight:700;margin-bottom:10px">回報已提交！</h2>
-    <p style="color:var(--text2);margin-bottom:28px;font-size:14px">感謝您的回報，管理員會盡快處理並在首頁更新狀態。</p>
+
+  <div class="form-card done hidden" id="report-done">
+    <div class="di">✅</div>
+    <h2 style="font-weight:900;font-size:21px">回報已提交！</h2>
+    <p style="color:var(--text2);font-size:14.5px;margin-top:6px">感謝你的回報，管理員會盡快處理，進度會更新在首頁。</p>
+    <div class="summary" id="done-summary"></div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <button class="btn btn-primary" onclick="showPage('home')">查看所有回報</button>
       <button class="btn btn-ghost" onclick="resetReportForm()">再次提交</button>
     </div>
   </div>
-</div>
+</div></div>
 
-<div id="page-login" class="page hidden">
-  <div style="display:flex;justify-content:center;align-items:center;min-height:60vh">
-    <div class="card" style="width:320px;text-align:center;padding:40px">
-      <div style="font-size:36px;margin-bottom:16px">🔐</div>
-      <h2 style="font-family:'IBM Plex Mono',monospace;font-size:17px;margin-bottom:8px">管理員登入</h2>
-      <p style="color:var(--text2);font-size:13px;margin-bottom:24px">此頁面僅供系統管理員使用</p>
-      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">使用 Google 帳號登入</button>
-      <div id="login-err" style="margin-top:14px;font-size:13px;color:var(--red);display:none">⚠️ 此帳號沒有管理員權限</div>
-    </div>
+<!-- LOGIN -->
+<div class="page" id="page-login"><div class="wrap">
+  <div class="login-card">
+    <div style="font-size:40px;margin-bottom:12px">🔐</div>
+    <h2 style="font-weight:900;font-size:20px;margin-bottom:8px">管理員登入</h2>
+    <p style="color:var(--text2);font-size:14px;margin-bottom:20px">使用管理員 Google 帳號登入後台。</p>
+    <div class="err" id="login-err">此帳號不是管理員，請使用管理員帳號登入。</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px" onclick="doLogin()">使用 Google 登入</button>
   </div>
-</div>
+</div></div>
 
-<div id="page-admin" class="page hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px">
-    <div>
-      <h1 style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600">後台管理</h1>
-      <p style="color:var(--text3);font-size:12px;margin-top:3px">問題回報系統 · 管理員專區</p>
-    </div>
-    <button class="btn btn-ghost btn-sm" onclick="loadAdmin()">🔄 刷新</button>
-  </div>
-  <div class="stat-row" id="admin-stats"></div>
-  <div class="tabs">
-    <button class="tab active" id="atab-list" onclick="setAdminTab('list')">📋 回報管理 <span id="admin-pending-cnt" style="margin-left:6px;padding:1px 7px;border-radius:10px;font-size:11px;background:rgba(210,153,34,.15);color:var(--orange)">0</span></button>
-  </div>
-  <div class="search-row">
-    <input type="text" id="admin-search" placeholder="搜尋標題、IP、城市…" oninput="renderAdmin()">
+<!-- ADMIN -->
+<div class="page" id="page-admin"><div class="wrap">
+  <h1 style="font-size:24px;font-weight:900;margin:22px 0 4px">管理員後台</h1>
+  <p style="color:var(--text2);font-size:14.5px;margin-bottom:14px">待處理 <b id="admin-pending-cnt" style="color:var(--orange)">0</b> 筆，點擊回報在右側查看詳情與回覆。</p>
+  <div class="stats" id="admin-stats" style="margin:0 0 16px"></div>
+  <div class="toolbar">
+    <input type="text" id="admin-search" placeholder="🔍 搜尋標題、對象、IP、城市…" oninput="renderAdmin()">
+    <select id="admin-type" onchange="renderAdmin()">
+      <option value="">所有類型</option><option value="website">🌐 網站</option><option value="app">📱 App</option><option value="other">📦 其他</option>
+    </select>
+    <select id="admin-target" onchange="renderAdmin()"><option value="">所有對象</option></select>
     <select id="admin-status" onchange="renderAdmin()">
-      <option value="">全部狀態</option>
-      <option value="pending">待處理</option>
-      <option value="resolved">已解決</option>
+      <option value="">全部狀態</option><option value="pending">待處理</option><option value="resolved">已解決</option>
     </select>
   </div>
   <div class="admin-grid">
     <div id="admin-list"></div>
-    <div><div class="detail-panel" id="detail-panel">
-      <div class="empty" style="padding:40px 0"><div class="empty-icon">👈</div><p style="font-size:13px">點擊左側回報查看詳情</p></div>
-    </div></div>
+    <div class="detail" id="detail-panel">
+      <div class="empty" style="padding:36px 0"><div class="e-ico">👈</div><p style="font-size:13.5px">點擊左側回報查看詳情</p></div>
+    </div>
   </div>
+</div></div>
+
+<!-- ANALYTICS -->
+<div class="page" id="page-analytics"><div class="wrap">
+  <h1 style="font-size:24px;font-weight:900;margin:22px 0 16px">數據分析</h1>
+  <div id="analytics-content"></div>
+</div></div>
+
+<footer><div class="wrap"><div class="foot-in">
+  <span>問題回報系統 · 回報不需具名，系統會記錄 IP 以防濫用</span>
+  <span>主入口打不開時：<a href="https://issac-sjps.github.io/IssueTrackingSystem/" target="_blank" rel="noopener">備用回報入口</a></span>
+</div></div></footer>
+
+<div id="lightbox">
+  <button class="lb-btn" id="lightbox-close">✕</button>
+  <button class="lb-btn" id="lightbox-prev">‹</button>
+  <img id="lightbox-img" alt="附件圖片放大">
+  <button class="lb-btn" id="lightbox-next">›</button>
+  <div id="lightbox-counter"></div>
 </div>
 
-<div id="page-analytics" class="page hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px">
-    <div>
-      <h1 style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600">數據分析中心</h1>
-      <p style="color:var(--text3);font-size:12px;margin-top:3px">使用者行為與回報來源分析</p>
-    </div>
-    <button class="btn btn-ghost btn-sm" onclick="loadAnalytics()">🔄 刷新</button>
-  </div>
-  <div id="analytics-content"></div>
-</div>
+<div id="toast-wrap"></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
@@ -287,577 +390,642 @@
   const ADMIN_EMAIL = "issac@sjps.kh.edu.tw";
   const CLOUDINARY_CLOUD = "myjournalweb";
   const CLOUDINARY_PRESET = "IssueTrackingSystem";
-  // 到 emailjs.com 申請後，把 Service ID / Template ID / Public Key 填在這裡
   const EMAILJS_SERVICE = "sjps-email", EMAILJS_TEMPLATE = "template_64vfj0r", EMAILJS_KEY = "Afvefa2Td0erGkhPK";
   if (EMAILJS_KEY) window.emailjs.init(EMAILJS_KEY);
 
-  const EMAIL_MONTHLY_LIMIT = 150; // 每月寄信上限，超過就停止寄信（每月 1 號重置）
+  const EMAIL_MONTHLY_LIMIT = 150;
 
-  // 回傳 true 代表這次可以寄信（並已計數），false 代表本月額度已用完
-  async function reserveEmailQuota() {
-    const monthKey = new Date().toISOString().slice(0,7); // 例如 "2026-09"
-    const counterRef = doc(db, 'meta', 'emailCounter');
-    try {
-      return await runTransaction(db, async (tx) => {
-        const snap = await tx.get(counterRef);
-        const data = snap.exists() ? snap.data() : {};
-        const currentCount = (data.month === monthKey) ? (data.count || 0) : 0;
-        if (currentCount >= EMAIL_MONTHLY_LIMIT) return false;
-        tx.set(counterRef, { month: monthKey, count: currentCount + 1 });
-        return true;
-      });
-    } catch (e) { console.error('額度檢查失敗', e); return false; }
-  }
-
-  async function notifyAdminNewReport(data) {
-    if (!EMAILJS_SERVICE || !EMAILJS_TEMPLATE || !EMAILJS_KEY) return; // 尚未設定 EmailJS，略過通知
-    const allowed = await reserveEmailQuota();
-    if (!allowed) { console.warn('本月 Email 通知額度已用完（上限 ' + EMAIL_MONTHLY_LIMIT + ' 封），略過寄信'); return; }
-    try {
-      await window.emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
-        to_email: ADMIN_EMAIL,
-        title: data.title,
-        category: data.category,
-        description: data.description,
-        report_url: data.url || '（無）',
-        ip: data.ip,
-        city: data.location?.city || '未知',
-        country: data.location?.country || '未知'
-      });
-    } catch (e) { console.error('Email 通知失敗', e); }
-  }
+  // 回報對象清單：新增產品時改這裡即可
+  const TARGETS = {
+    website: ['沈長緣論壇','批踢通網頁版','精熟練習站','座位表','缺交作業管理','學校首頁','問題回報系統','其他網站'],
+    app: ['批踢通 App','快算 QuickCalc','Video All in One','漢字君','ごちゃん通','其他 App'],
+    other: ['電腦設備','教室環境','網路','其他事項']
+  };
+  const TYPE_LABEL = { website:'🌐 網站', app:'📱 App', other:'📦 其他' };
+  const CATS = ['設備故障','環境問題','安全疑慮','服務問題','希望功能新增','其他'];
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
   const gp = new GoogleAuthProvider();
 
-  let currentUser = null, allReports = [], homeTab = 'pending', selectedId = null, selectedCat = '';
+  let currentUser = null, allReports = [], adminReports = [], homeTab = 'pending', selectedId = null;
+  let selType = '', selTarget = '', selCat = '', pendingImages = [];
 
-  function toast(msg, type='ok') {
-    const w = document.getElementById('toast-wrap');
+  const $ = id => document.getElementById(id);
+  function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function safeUrl(u){
+    if(!u) return '';
+    const t = String(u).trim();
+    if(/^https?:\/\//i.test(t)) return t;
+    if(/^[a-z0-9.-]+\.[a-z]{2,}/i.test(t)) return 'https://' + t;
+    return '';
+  }
+  function toast(msg, type='ok'){
     const el = document.createElement('div');
-    el.className = `toast toast-${type}`;
+    el.className = 'toast' + (type==='err' ? ' toast-err' : '');
     el.textContent = msg;
-    w.appendChild(el);
+    $('toast-wrap').appendChild(el);
     setTimeout(() => el.remove(), 3500);
   }
-
-  function fmtDate(ts) {
-    if (!ts) return '—';
+  function fmtDate(ts){
+    if(!ts) return '—';
     const d = ts.toDate ? ts.toDate() : new Date(ts);
-    return d.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+    if(isNaN(d)) return '—';
+    return d.toLocaleString('zh-TW', { timeZone:'Asia/Taipei', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+  }
+  function isAdmin(){ return currentUser && currentUser.email === ADMIN_EMAIL; }
+  function targetBadge(r){
+    if(r.target) return `<span class="badge b-target">${TYPE_LABEL[r.targetType] || '📦 其他'} · ${esc(r.target)}</span>`;
+    return '<span class="badge b-cat">未分類對象</span>';
+  }
+  function statusBadge(r){
+    return r.status === 'pending'
+      ? '<span class="badge b-pending">⏳ 待處理</span>'
+      : '<span class="badge b-resolved">✅ 已解決</span>';
+  }
+  function thumbsHTML(r){
+    const imgs = r.images || [];
+    if(!imgs.length) return '';
+    return `<div class="thumbs">${imgs.map((u,i) =>
+      `<img src="${esc(u)}" alt="附件圖片" loading="lazy" onclick="event.stopPropagation();openLightboxById('${r.id}',${i})">`).join('')}</div>`;
+  }
+  function urlHTML(r){
+    const u = safeUrl(r.url);
+    if(!u) return r.url ? `<div style="margin-top:7px;font-size:13.5px;color:var(--text2)">🔗 ${esc(r.url)}</div>` : '';
+    return `<a class="rurl" href="${esc(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔗 ${esc(r.url)}</a>`;
   }
 
-  function isAdmin() { return currentUser && currentUser.email === ADMIN_EMAIL; }
+  // ── THEME ──
+  window.toggleTheme = function(){
+    const h = document.documentElement;
+    const next = h.dataset.theme === 'dark' ? 'light' : 'dark';
+    h.dataset.theme = next;
+    try{ localStorage.setItem('report-theme', next); }catch(e){}
+    $('theme-btn').textContent = next === 'dark' ? '☀️' : '🌙';
+  };
+  try{
+    const saved = localStorage.getItem('report-theme');
+    if(saved){ document.documentElement.dataset.theme = saved; $('theme-btn').textContent = saved === 'dark' ? '☀️' : '🌙'; }
+  }catch(e){}
 
-  // ── LIGHTBOX ─────────────────────────────
+  // ── LIGHTBOX ──
   let lbImages = [], lbIndex = 0;
-
-  window.openLightbox = function(images, index) {
-    if (!images || !images.length) return;
-    lbImages = images;
-    lbIndex = index || 0;
+  window.openLightboxById = function(id, index){
+    const r = [...allReports, ...adminReports].find(x => x.id === id);
+    if(!r || !r.images || !r.images.length) return;
+    lbImages = r.images; lbIndex = index || 0;
     updateLightboxUI();
-    document.getElementById('lightbox').classList.add('open');
+    $('lightbox').classList.add('open');
     document.body.style.overflow = 'hidden';
   };
-
-  function closeLightboxFn() {
-    document.getElementById('lightbox').classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  window.lightboxNav = function(dir) {
-    lbIndex = (lbIndex + dir + lbImages.length) % lbImages.length;
-    updateLightboxUI();
-  };
-
-  function updateLightboxUI() {
-    document.getElementById('lightbox-img').src = lbImages[lbIndex];
+  function closeLightbox(){ $('lightbox').classList.remove('open'); document.body.style.overflow = ''; }
+  function updateLightboxUI(){
+    $('lightbox-img').src = lbImages[lbIndex];
     const show = lbImages.length > 1;
-    document.getElementById('lightbox-prev').style.display = show ? 'flex' : 'none';
-    document.getElementById('lightbox-next').style.display = show ? 'flex' : 'none';
-    document.getElementById('lightbox-counter').textContent = show ? `${lbIndex+1} / ${lbImages.length}` : '';
+    $('lightbox-prev').style.display = show ? 'flex' : 'none';
+    $('lightbox-next').style.display = show ? 'flex' : 'none';
+    $('lightbox-counter').textContent = show ? `${lbIndex+1} / ${lbImages.length}` : '';
   }
-
-  document.getElementById('lightbox').addEventListener('click', e => {
-    if (e.target === document.getElementById('lightbox')) closeLightboxFn();
-  });
-  document.getElementById('lightbox-close').addEventListener('click', closeLightboxFn);
-  document.getElementById('lightbox-prev').addEventListener('click', e => { e.stopPropagation(); lightboxNav(-1); });
-  document.getElementById('lightbox-next').addEventListener('click', e => { e.stopPropagation(); lightboxNav(1); });
+  $('lightbox').addEventListener('click', e => { if(e.target === $('lightbox')) closeLightbox(); });
+  $('lightbox-close').addEventListener('click', closeLightbox);
+  $('lightbox-prev').addEventListener('click', e => { e.stopPropagation(); lbIndex = (lbIndex - 1 + lbImages.length) % lbImages.length; updateLightboxUI(); });
+  $('lightbox-next').addEventListener('click', e => { e.stopPropagation(); lbIndex = (lbIndex + 1) % lbImages.length; updateLightboxUI(); });
   document.addEventListener('keydown', e => {
-    if (!document.getElementById('lightbox').classList.contains('open')) return;
-    if (e.key === 'Escape') closeLightboxFn();
-    if (e.key === 'ArrowLeft') lightboxNav(-1);
-    if (e.key === 'ArrowRight') lightboxNav(1);
+    if(!$('lightbox').classList.contains('open')) return;
+    if(e.key === 'Escape') closeLightbox();
+    if(e.key === 'ArrowLeft') $('lightbox-prev').click();
+    if(e.key === 'ArrowRight') $('lightbox-next').click();
   });
 
-  // ── PAGES ────────────────────────────────
-  window.showPage = function(name) {
+  // ── PAGES ──
+  window.showPage = function(name){
     ['home','report','login','admin','analytics'].forEach(p => {
-      const el = document.getElementById('page-'+p);
-      if (p === name) { el.classList.remove('hidden'); el.style.display = 'block'; }
-      else { el.classList.add('hidden'); el.style.display = 'none'; }
-      const nb = document.getElementById('nav-'+p);
-      if (nb) nb.classList.toggle('active', p === name);
+      $('page-'+p).classList.toggle('show', p === name);
+      const nb = $('nav-'+p);
+      if(nb) nb.classList.toggle('active', p === name);
     });
-    if (name === 'home') loadHome();
-    if (name === 'admin') loadAdmin();
-    if (name === 'analytics') loadAnalytics();
+    window.scrollTo({ top:0, behavior:'smooth' });
+    if(name === 'home') loadHome();
+    if(name === 'admin') loadAdmin();
+    if(name === 'analytics') loadAnalytics();
   };
 
-  // ── AUTH ─────────────────────────────────
+  // ── AUTH ──
   onAuthStateChanged(auth, user => {
     currentUser = user;
-    document.getElementById('nav-login').classList.toggle('hidden', !!user);
-    document.getElementById('nav-logout').classList.toggle('hidden', !user || !isAdmin());
-    document.getElementById('nav-admin').classList.toggle('hidden', !isAdmin());
-    document.getElementById('nav-analytics').classList.toggle('hidden', !isAdmin());
-    if (user && isAdmin()) document.getElementById('login-err').style.display = 'none';
-    else if (user && !isAdmin()) document.getElementById('login-err').style.display = 'block';
-    document.getElementById('loader').classList.add('done');
+    $('nav-login').classList.toggle('hidden', !!user);
+    $('nav-logout').classList.toggle('hidden', !user);
+    $('nav-admin').classList.toggle('hidden', !isAdmin());
+    $('nav-analytics').classList.toggle('hidden', !isAdmin());
+    $('login-err').style.display = (user && !isAdmin()) ? 'block' : 'none';
     loadHome();
   });
-
-  window.doLogin = async function() {
-    try { await signInWithPopup(auth, gp); showPage('admin'); }
-    catch(e) { if (e.code !== 'auth/popup-closed-by-user') toast('登入失敗', 'err'); }
+  window.doLogin = async function(){
+    try{ await signInWithPopup(auth, gp); if(isAdmin()) showPage('admin'); }
+    catch(e){ if(e.code !== 'auth/popup-closed-by-user') toast('登入失敗', 'err'); }
   };
-
-  window.doLogout = async function() {
+  window.doLogout = async function(){
     await signOut(auth);
     showPage('home');
     toast('已登出');
   };
 
-  // ── IP GEO ───────────────────────────────
-  async function getIpInfo() {
-    let ipv4 = '', ipv6 = '', location = { city:'未知', region:'未知', country:'未知' };
-    try { const r = await fetch('https://api.ipify.org?format=json'); const d = await r.json(); ipv4 = d.ip||''; } catch {}
-    try { const r = await fetch('https://api6.ipify.org?format=json'); const d = await r.json(); if (d.ip && d.ip.includes(':')) ipv6 = d.ip; } catch {}
-    try { const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); if (d.city) location = { city:d.city, region:d.region||'未知', country:d.country_name||'未知' }; } catch {}
-    return { ip: ipv4||ipv6||'unknown', ipv4, ipv6, location };
+  // ── EMAIL ──
+  async function reserveEmailQuota(){
+    const monthKey = new Date().toISOString().slice(0,7);
+    const counterRef = doc(db, 'meta', 'emailCounter');
+    try{
+      return await runTransaction(db, async tx => {
+        const snap = await tx.get(counterRef);
+        const data = snap.exists() ? snap.data() : {};
+        const currentCount = (data.month === monthKey) ? (data.count || 0) : 0;
+        if(currentCount >= EMAIL_MONTHLY_LIMIT) return false;
+        tx.set(counterRef, { month: monthKey, count: currentCount + 1 });
+        return true;
+      });
+    }catch(e){ console.error('額度檢查失敗', e); return false; }
+  }
+  async function notifyAdminNewReport(data){
+    if(!EMAILJS_SERVICE || !EMAILJS_TEMPLATE || !EMAILJS_KEY) return;
+    const allowed = await reserveEmailQuota();
+    if(!allowed){ console.warn('本月 Email 通知額度已用完，略過寄信'); return; }
+    try{
+      await window.emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+        to_email: ADMIN_EMAIL,
+        title: data.title,
+        category: data.category,
+        target_type: TYPE_LABEL[data.targetType] || '',
+        target: data.target || '',
+        description: data.description,
+        report_url: data.url || '（無）',
+        ip: data.ip,
+        city: data.location?.city || '未知',
+        country: data.location?.country || '未知'
+      });
+    }catch(e){ console.error('Email 通知失敗', e); }
   }
 
-  // ── RATE LIMIT ───────────────────────────
-  async function checkRate(ip) {
+  // ── IP / RATE LIMIT ──
+  async function getIpInfo(){
+    let ipv4 = '', ipv6 = '', location = { city:'未知', region:'未知', country:'未知' };
+    try{ const r = await fetch('https://api.ipify.org?format=json'); const d = await r.json(); ipv4 = d.ip || ''; }catch(e){}
+    try{ const r = await fetch('https://api6.ipify.org?format=json'); const d = await r.json(); if(d.ip && d.ip.includes(':')) ipv6 = d.ip; }catch(e){}
+    try{ const r = await fetch('https://ipapi.co/json/'); const d = await r.json(); if(d.city) location = { city:d.city, region:d.region || '未知', country:d.country_name || '未知' }; }catch(e){}
+    return { ip: ipv4 || ipv6 || 'unknown', ipv4, ipv6, location };
+  }
+  async function checkRate(ip){
     const ago = Timestamp.fromDate(new Date(Date.now() - 3600000));
     const q = query(collection(db,'reports'), where('ip','==',ip), where('createdAt','>=',ago));
     const s = await getDocs(q);
     return s.size < 3;
   }
 
-  // ── REPORT FORM ──────────────────────────
-  window.selectCat = function(el) {
-    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
-    el.classList.add('selected');
-    selectedCat = el.dataset.val;
-  };
-
-  window.resetReportForm = function() {
-    document.getElementById('r-title').value = '';
-    document.getElementById('r-desc').value = '';
-    document.getElementById('r-url').value = '';
-    document.getElementById('title-count').textContent = '0/80';
-    document.getElementById('desc-count').textContent = '0/1000';
-    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
-    selectedCat = '';
-    pendingImages = [];
-    updateImgPreview();
-    document.getElementById('report-form-wrap').classList.remove('hidden');
-    document.getElementById('report-done').classList.add('hidden');
-  };
-
-  // ── IMAGE UPLOAD ─────────────────────────
-  let pendingImages = [];
-
-  function updateImgPreview() {
-    const wrap = document.getElementById('img-preview-wrap');
-    if (!wrap) return;
-    wrap.innerHTML = pendingImages.map((img, i) => `
-      <div style="position:relative;display:inline-block">
-        <img src="${img.dataUrl}" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">
-        <button onclick="removeImg(${i})" style="position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--red);border:none;color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;">✕</button>
-      </div>`).join('');
+  // ── FORM ──
+  window.cnt = function(id, cid, max){ $(cid).textContent = $(id).value.length + '/' + max; };
+  function buildCats(){
+    $('cat-chips').innerHTML = CATS.map(c => `<button class="chip" onclick="selectCat('${c}',this)">${c}</button>`).join('');
   }
+  window.selectCat = function(c, el){
+    selCat = c;
+    document.querySelectorAll('#cat-chips .chip').forEach(x => x.classList.remove('sel'));
+    el.classList.add('sel');
+  };
+  window.selectType = function(t, el){
+    selType = t; selTarget = '';
+    document.querySelectorAll('.type-card').forEach(x => x.classList.toggle('sel', x.dataset.type === t));
+    $('target-zone').innerHTML =
+      `<p class="chips-hint" style="margin-bottom:2px">是哪一個${t==='website'?'網站':t==='app'?' App':'事項'}？</p><div class="chips">` +
+      TARGETS[t].map(x => `<button class="chip" onclick="selectTarget('${x}',this)">${x}</button>`).join('') + '</div>';
+  };
+  window.selectTarget = function(t, el){
+    selTarget = t;
+    el.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('sel'));
+    el.classList.add('sel');
+  };
+  window.resetReportForm = function(){
+    selType = ''; selTarget = ''; selCat = ''; pendingImages = [];
+    document.querySelectorAll('.type-card').forEach(x => x.classList.remove('sel'));
+    document.querySelectorAll('#cat-chips .chip').forEach(x => x.classList.remove('sel'));
+    $('target-zone').innerHTML = '<p class="chips-hint">先選上面的類型，再選是哪一個網站／App。</p>';
+    $('r-title').value = ''; $('r-desc').value = ''; $('r-url').value = '';
+    cnt('r-title','title-count',80); cnt('r-desc','desc-count',1000);
+    updateImgPreview();
+    $('form-err').style.display = 'none';
+    $('report-form-wrap').classList.remove('hidden');
+    $('report-done').classList.add('hidden');
+    window.scrollTo({ top:0, behavior:'smooth' });
+  };
 
-  window.removeImg = function(i) { pendingImages.splice(i, 1); updateImgPreview(); };
-
-  function addImgFile(file) {
-    if (!file.type.startsWith('image/')) return;
-    if (pendingImages.length >= 3) { toast('最多只能上傳 3 張圖片', 'err'); return; }
+  // ── IMAGES ──
+  function updateImgPreview(){
+    $('img-preview-wrap').innerHTML = pendingImages.map((img,i) =>
+      `<span class="pi"><img src="${img.dataUrl}" alt="預覽"><button class="rm" onclick="removeImg(${i})">✕</button></span>`).join('');
+  }
+  window.removeImg = function(i){ pendingImages.splice(i,1); updateImgPreview(); };
+  function addImgFile(file){
+    if(!file || !file.type.startsWith('image/')) return;
+    if(pendingImages.length >= 3){ toast('最多只能上傳 3 張圖片', 'err'); return; }
     const reader = new FileReader();
     reader.onload = e => { pendingImages.push({ dataUrl: e.target.result, file }); updateImgPreview(); };
     reader.readAsDataURL(file);
   }
-
-  window.handleImgSelect = function(e) { Array.from(e.target.files).forEach(addImgFile); e.target.value = ''; };
-  window.handleImgDrop = function(e) {
-    e.preventDefault();
-    document.getElementById('img-drop-zone').style.borderColor = 'var(--border2)';
-    Array.from(e.dataTransfer.files).forEach(addImgFile);
-  };
-
+  window.handleImgSelect = function(e){ Array.from(e.target.files).forEach(addImgFile); e.target.value = ''; };
+  const drop = $('img-drop-zone');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); Array.from(e.dataTransfer.files).forEach(addImgFile); });
   document.addEventListener('paste', e => {
-    const page = document.getElementById('page-report');
-    if (page && page.style.display !== 'none') {
-      Array.from(e.clipboardData.items).forEach(item => { if (item.type.startsWith('image/')) addImgFile(item.getAsFile()); });
-    }
+    if(!$('page-report').classList.contains('show')) return;
+    Array.from(e.clipboardData.items).forEach(item => { if(item.type.startsWith('image/')) addImgFile(item.getAsFile()); });
   });
-
-  async function uploadImagesToCloudinary() {
+  async function uploadImagesToCloudinary(){
     const urls = [];
-    for (const img of pendingImages) {
+    for(const img of pendingImages){
       const fd = new FormData();
       fd.append('file', img.file);
       fd.append('upload_preset', CLOUDINARY_PRESET);
       const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`, { method:'POST', body:fd });
       const d = await r.json();
-      if (d.secure_url) urls.push(d.secure_url);
+      if(d.secure_url) urls.push(d.secure_url);
+      else throw new Error('圖片上傳失敗');
     }
     return urls;
   }
 
-  window.submitReport = async function() {
-    const title = document.getElementById('r-title').value.trim();
-    const desc = document.getElementById('r-desc').value.trim();
+  window.submitReport = async function(){
+    const title = $('r-title').value.trim();
+    const desc = $('r-desc').value.trim();
     const missing = [];
-    if (!selectedCat) missing.push('問題分類');
-    if (!title) missing.push('問題標題');
-    if (!desc) missing.push('詳細說明');
-    if (missing.length) { toast('請填寫：' + missing.join('、'), 'err'); return; }
+    if(!selType) missing.push('問題出在哪裡（網站／App／其他）');
+    if(selType && !selTarget) missing.push('是哪一個網站／App');
+    if(!selCat) missing.push('問題分類');
+    if(!title) missing.push('問題標題');
+    if(!desc) missing.push('詳細說明');
+    const err = $('form-err');
+    if(missing.length){
+      err.textContent = '還缺：' + missing.join('、');
+      err.style.display = 'block';
+      err.scrollIntoView({ behavior:'smooth', block:'center' });
+      return;
+    }
+    err.style.display = 'none';
 
-    const btn = document.getElementById('submit-btn');
+    const btn = $('submit-btn');
     btn.disabled = true;
-    btn.innerHTML = '<div class="spinner"></div> 提交中…';
-
-    try {
+    btn.innerHTML = '<span class="spinner"></span> 提交中…';
+    try{
       const { ip, ipv4, ipv6, location } = await getIpInfo();
       const ok = await checkRate(ip);
-      if (!ok) { toast('提交太頻繁，請稍後再試（每小時 3 次）', 'err'); btn.disabled=false; btn.innerHTML='📤 提交回報'; return; }
-      const url = document.getElementById('r-url').value.trim();
+      if(!ok){ toast('提交太頻繁，請稍後再試（每小時 3 次）', 'err'); return; }
+      const url = $('r-url').value.trim();
       let imageUrls = [];
-      if (pendingImages.length > 0) { btn.innerHTML = '<div class="spinner"></div> 上傳圖片中…'; imageUrls = await uploadImagesToCloudinary(); }
+      if(pendingImages.length){ btn.innerHTML = '<span class="spinner"></span> 上傳圖片中…'; imageUrls = await uploadImagesToCloudinary(); }
       await addDoc(collection(db,'reports'), {
-        title, description: desc, category: selectedCat, url: url||'', images: imageUrls,
-        status: 'pending', ip, ipv4: ipv4||'', ipv6: ipv6||'', location,
+        title, description: desc, category: selCat, url: url || '', images: imageUrls,
+        targetType: selType, target: selTarget,
+        status: 'pending', ip, ipv4: ipv4 || '', ipv6: ipv6 || '', location,
         adminReply: '', resolvedAt: null, createdAt: serverTimestamp()
       });
-      notifyAdminNewReport({ title, description: desc, category: selectedCat, url, ip, location });
-      document.getElementById('report-form-wrap').classList.add('hidden');
-      document.getElementById('report-done').classList.remove('hidden');
+      notifyAdminNewReport({ title, description: desc, category: selCat, targetType: selType, target: selTarget, url, ip, location });
+      $('done-summary').innerHTML =
+        `<b>對象：</b>${TYPE_LABEL[selType]} · ${esc(selTarget)}<br><b>分類：</b>${esc(selCat)}<br><b>標題：</b>${esc(title)}`;
+      $('report-form-wrap').classList.add('hidden');
+      $('report-done').classList.remove('hidden');
+      window.scrollTo({ top:0, behavior:'smooth' });
       toast('回報已提交！');
-    } catch(e) { console.error(e); toast('提交失敗，請稍後再試', 'err'); }
-    finally { btn.disabled = false; btn.innerHTML = '📤 提交回報'; }
+    }catch(e){
+      console.error(e);
+      toast('提交失敗，請稍後再試', 'err');
+    }finally{
+      btn.disabled = false;
+      btn.innerHTML = '📤 提交回報';
+    }
   };
 
-  // ── HOME ─────────────────────────────────
-  async function loadHome() {
-    const q = query(collection(db,'reports'), orderBy('createdAt','desc'));
-    const snap = await getDocs(q);
-    allReports = snap.docs.map(d => {
-      const data = d.data();
-      return { id:d.id, title:data.title, description:data.description, category:data.category,
-        status:data.status, adminReply:data.adminReply, resolvedAt:data.resolvedAt,
-        createdAt:data.createdAt, images:data.images||[], url:data.url||'' };
-    });
-    renderHome();
+  // ── HOME ──
+  async function loadHome(){
+    try{
+      const q = query(collection(db,'reports'), orderBy('createdAt','desc'));
+      const snap = await getDocs(q);
+      allReports = snap.docs.map(d => {
+        const data = d.data();
+        return { id:d.id, title:data.title || '', description:data.description || '', category:data.category || '',
+          targetType:data.targetType || '', target:data.target || '',
+          status:data.status, adminReply:data.adminReply || '', resolvedAt:data.resolvedAt,
+          createdAt:data.createdAt, images:data.images || [], url:data.url || '' };
+      });
+      renderHome();
+    }catch(e){
+      console.error(e);
+      $('home-list').innerHTML = '<div class="empty"><div class="e-ico">⚠️</div>載入失敗，請重新整理頁面</div>';
+    }finally{
+      $('loader').classList.add('done');
+    }
   }
-
-  window.setHomeTab = function(tab) {
+  window.setHomeTab = function(tab){
     homeTab = tab;
-    document.getElementById('tab-pending').classList.toggle('active', tab==='pending');
-    document.getElementById('tab-resolved').classList.toggle('active', tab==='resolved');
+    ['pending','resolved','all'].forEach(t => $('tab-'+t).classList.toggle('active', t === tab));
     renderHome();
   };
+  function fillTargetSelect(selId, reports){
+    const sel = $(selId), cur = sel.value;
+    const targets = [...new Set(reports.map(r => r.target).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">所有對象</option>' + targets.map(t => `<option ${t===cur?'selected':''}>${esc(t)}</option>`).join('');
+  }
+  window.renderHome = function(){
+    const pending = allReports.filter(r => r.status === 'pending').length;
+    const resolved = allReports.filter(r => r.status === 'resolved').length;
+    $('cnt-pending').textContent = '(' + pending + ')';
+    $('cnt-resolved').textContent = '(' + resolved + ')';
+    $('home-stats').innerHTML = `
+      <div class="stat"><span class="dot" style="background:var(--orange)"></span><b style="color:var(--orange)">${pending}</b><span>待處理</span></div>
+      <div class="stat"><span class="dot" style="background:var(--green)"></span><b style="color:var(--green)">${resolved}</b><span>已解決</span></div>
+      <div class="stat"><b>${allReports.length}</b><span>總回報</span></div>`;
+    fillTargetSelect('home-target', allReports);
 
-  window.renderHome = function() {
-    const search = document.getElementById('home-search').value.toLowerCase();
-    const cat = document.getElementById('home-cat').value;
-    const pending = allReports.filter(r => r.status==='pending').length;
-    const resolved = allReports.filter(r => r.status==='resolved').length;
-    document.getElementById('cnt-pending').textContent = pending;
-    document.getElementById('cnt-resolved').textContent = resolved;
-    document.getElementById('home-stats').innerHTML = `
-      <div class="stat-chip"><span class="stat-num" style="color:var(--orange)">${pending}</span><span style="font-size:13px;color:var(--text2)">待處理</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:var(--green)">${resolved}</span><span style="font-size:13px;color:var(--text2)">已解決</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:var(--accent)">${allReports.length}</span><span style="font-size:13px;color:var(--text2)">總回報</span></div>`;
+    const search = $('home-search').value.trim().toLowerCase();
+    const ft = $('home-type').value, fg = $('home-target').value, fc = $('home-cat').value;
     const list = allReports.filter(r => {
-      if (r.status !== homeTab) return false;
-      if (cat && r.category !== cat) return false;
-      if (search && !r.title.toLowerCase().includes(search) && !r.description.toLowerCase().includes(search)) return false;
+      if(homeTab !== 'all' && r.status !== homeTab) return false;
+      if(ft && r.targetType !== ft) return false;
+      if(fg && r.target !== fg) return false;
+      if(fc && r.category !== fc) return false;
+      if(search && !(r.title + r.description + r.target).toLowerCase().includes(search)) return false;
       return true;
     });
-    const el = document.getElementById('home-list');
-    if (!list.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">${homeTab==='pending'?'🎉':'📭'}</div><p>${homeTab==='pending'?'目前沒有待處理的回報':'還沒有已解決的回報'}</p></div>`; return; }
-    el.innerHTML = list.map((r,i) => reportCardHTML(r, i, false)).join('');
+    $('home-list').innerHTML = list.length
+      ? list.map((r,i) => homeCardHTML(r,i)).join('')
+      : `<div class="empty"><div class="e-ico">${homeTab==='pending'?'🎉':'🔍'}</div>${homeTab==='pending'?'目前沒有待處理的回報':'找不到符合的回報'}</div>`;
+  };
+  function homeCardHTML(r, i){
+    if(r.status === 'resolved'){
+      return `<div class="rcard" style="animation-delay:${i*0.04}s">
+        <div class="resolved-grid">
+          <div>
+            <div class="badges">${statusBadge(r)}${targetBadge(r)}<span class="badge b-cat">${esc(r.category)}</span></div>
+            <div class="rtitle">${esc(r.title)}</div>
+            <div class="rdesc">${esc(r.description)}</div>
+            ${thumbsHTML(r)}${urlHTML(r)}
+            <div class="rtime" style="text-align:left;margin-top:9px">${fmtDate(r.createdAt)}</div>
+          </div>
+          <div class="reply-side">
+            ${r.adminReply
+              ? `<div class="reply" style="margin-top:0"><div class="rl">管理員回覆</div><div class="rt">${esc(r.adminReply)}</div>${r.resolvedAt ? `<div class="rmeta">解決時間：${fmtDate(r.resolvedAt)}</div>` : ''}</div>`
+              : '<div style="font-size:13.5px;color:var(--text3)">（尚無回覆）</div>'}
+          </div>
+        </div>
+      </div>`;
+    }
+    return `<div class="rcard clickable" style="animation-delay:${i*0.04}s" onclick="toggleCard('${r.id}')">
+      <div class="rcard-top">
+        <div style="flex:1;min-width:0">
+          <div class="badges">${statusBadge(r)}${targetBadge(r)}<span class="badge b-cat">${esc(r.category)}</span></div>
+          <div class="rtitle">${esc(r.title)}</div>
+          <div class="rpreview" id="prev-${r.id}">${esc(r.description)}</div>
+          <div class="hidden" id="body-${r.id}">
+            <div class="rdesc">${esc(r.description)}</div>
+            ${thumbsHTML(r)}${urlHTML(r)}
+          </div>
+        </div>
+        <div class="rtime">${fmtDate(r.createdAt)}<div class="expand-hint" id="hint-${r.id}">▼ 展開</div></div>
+      </div>
+    </div>`;
+  }
+  window.toggleCard = function(id){
+    const body = $('body-'+id), prev = $('prev-'+id), hint = $('hint-'+id);
+    if(!body) return;
+    const open = body.classList.toggle('hidden') === false;
+    if(prev) prev.style.display = open ? 'none' : '';
+    if(hint) hint.textContent = open ? '▲ 收起' : '▼ 展開';
   };
 
-  // ── ADMIN ────────────────────────────────
-  let adminReports = [];
-
-  async function loadAdmin() {
-    if (!isAdmin()) return;
-    document.getElementById('admin-list').innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner" style="width:28px;height:28px;border-width:3px;margin:0 auto"></div></div>';
+  // ── ADMIN ──
+  async function loadAdmin(){
+    if(!isAdmin()) return;
+    $('admin-list').innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner" style="width:26px;height:26px;border-width:3px"></div></div>';
     const q = query(collection(db,'reports'), orderBy('createdAt','desc'));
     const snap = await getDocs(q);
     adminReports = snap.docs.map(d => ({ id:d.id, ...d.data() }));
     renderAdminStats();
     renderAdmin();
   }
-
-  function renderAdminStats() {
+  function renderAdminStats(){
     const now = new Date();
     const dow = now.getDay();
     const weekStart = new Date(now); weekStart.setDate(now.getDate() - (dow===0?6:dow-1)); weekStart.setHours(0,0,0,0);
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const thisWeek = adminReports.filter(r => r.createdAt?.toDate() >= weekStart).length;
     const thisMonth = adminReports.filter(r => r.createdAt?.toDate() >= monthStart).length;
-    const pending = adminReports.filter(r => r.status==='pending').length;
-    document.getElementById('admin-pending-cnt').textContent = pending;
-    document.getElementById('admin-stats').innerHTML = `
-      <div class="stat-chip"><span class="stat-num" style="color:var(--accent)">${thisWeek}</span><span style="font-size:13px;color:var(--text2)">本週</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:var(--orange)">${thisMonth}</span><span style="font-size:13px;color:var(--text2)">本月</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:var(--text)">${adminReports.length}</span><span style="font-size:13px;color:var(--text2)">歷史總計</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:var(--orange)">${pending}</span><span style="font-size:13px;color:var(--text2)">待處理</span></div>
-      <div class="stat-chip"><span class="stat-num" style="color:var(--green)">${adminReports.filter(r=>r.status==='resolved').length}</span><span style="font-size:13px;color:var(--text2)">已解決</span></div>`;
+    const pending = adminReports.filter(r => r.status === 'pending').length;
+    const resolved = adminReports.filter(r => r.status === 'resolved').length;
+    $('admin-pending-cnt').textContent = pending;
+    $('admin-stats').innerHTML = `
+      <div class="stat"><b>${thisWeek}</b><span>本週</span></div>
+      <div class="stat"><b>${thisMonth}</b><span>本月</span></div>
+      <div class="stat"><b>${adminReports.length}</b><span>歷史總計</span></div>
+      <div class="stat"><b style="color:var(--orange)">${pending}</b><span>待處理</span></div>
+      <div class="stat"><b style="color:var(--green)">${resolved}</b><span>已解決</span></div>`;
+    fillTargetSelect('admin-target', adminReports);
   }
-
-  window.renderAdmin = function() {
-    const search = document.getElementById('admin-search').value.toLowerCase();
-    const status = document.getElementById('admin-status').value;
+  window.renderAdmin = function(){
+    const search = $('admin-search').value.trim().toLowerCase();
+    const ft = $('admin-type').value, fg = $('admin-target').value, fs = $('admin-status').value;
     const list = adminReports.filter(r => {
-      if (status && r.status !== status) return false;
-      if (search && !r.title?.toLowerCase().includes(search) && !r.ip?.includes(search) && !r.location?.city?.includes(search)) return false;
+      if(ft && (r.targetType || '') !== ft) return false;
+      if(fg && (r.target || '') !== fg) return false;
+      if(fs && r.status !== fs) return false;
+      if(search && !((r.title||'') + (r.description||'') + (r.target||'') + (r.ip||'') + (r.location?.city||'')).toLowerCase().includes(search)) return false;
       return true;
     });
-    const el = document.getElementById('admin-list');
-    if (!list.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><p>沒有符合條件的回報</p></div>'; return; }
-    el.innerHTML = list.map((r,i) => reportCardHTML(r, i, true)).join('');
+    $('admin-list').innerHTML = list.length
+      ? list.map((r,i) => `
+        <div class="rcard clickable" id="card-${r.id}" style="animation-delay:${i*0.03}s" onclick="selectReport('${r.id}')">
+          <div class="rcard-top">
+            <div style="flex:1;min-width:0">
+              <div class="badges">${statusBadge(r)}${targetBadge(r)}<span class="badge b-cat">${esc(r.category || '')}</span></div>
+              <div class="rtitle">${esc(r.title || '')}</div>
+              <div class="rpreview">${esc(r.description || '')}</div>
+            </div>
+            <div class="rtime">${fmtDate(r.createdAt)}</div>
+          </div>
+        </div>`).join('')
+      : '<div class="empty"><div class="e-ico">📭</div>沒有符合條件的回報</div>';
+    if(selectedId){
+      const card = $('card-' + selectedId);
+      if(card) card.style.borderColor = 'var(--accent)';
+    }
   };
-
-  // ── REPORT CARD HTML ─────────────────────
-  function imgRow(images, small) {
-    if (!images || !images.length) return '';
-    const s = small ? 'max-width:120px;max-height:90px' : 'max-width:100%;max-height:160px';
-    return `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">` +
-      images.map((u, idx) =>
-        `<img src="${u}" style="${s};object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer"
-          onclick="event.stopPropagation();openLightbox(window._imgCache['${images[0]}'],${idx})">`
-      ).join('') + `</div>`;
-  }
-
-  function registerImgCache(images) {
-    if (!images || !images.length) return;
-    window._imgCache = window._imgCache || {};
-    window._imgCache[images[0]] = images;
-  }
-
-  window.toggleCard = function(id) {
-    const body = document.getElementById('body-'+id);
-    const card = document.getElementById('card-'+id);
-    if (!body) return;
-    const isOpen = !body.classList.contains('hidden');
-    body.classList.toggle('hidden', isOpen);
-    card.classList.toggle('open', !isOpen);
-  };
-
-  window.selectReport = function(id) {
+  window.selectReport = function(id){
     selectedId = id;
     const r = adminReports.find(x => x.id === id);
-    if (!r) return;
-    document.querySelectorAll('.report-card').forEach(c => c.style.borderColor='');
-    const card = document.getElementById('card-'+id);
-    if (card) card.style.borderColor = 'var(--accent)';
+    if(!r) return;
+    document.querySelectorAll('#admin-list .rcard').forEach(c => c.style.borderColor = '');
+    const card = $('card-' + id);
+    if(card) card.style.borderColor = 'var(--accent)';
     renderDetail(r);
+    if(window.innerWidth <= 820) $('detail-panel').scrollIntoView({ behavior:'smooth' });
   };
-
-  function reportCardHTML(r, i, isAdminMode) {
-    const time = fmtDate(r.createdAt);
+  function renderDetail(r){
     const images = r.images || [];
-    registerImgCache(images);
-    const urlLink = r.url ? `<a href="${r.url.startsWith('http')?r.url:'https://'+r.url}" target="_blank" onclick="event.stopPropagation()" style="display:inline-block;margin-top:4px;font-size:13px;color:var(--accent);word-break:break-all">🔗 ${r.url}</a>` : '';
-
-    if (!isAdminMode && r.status === 'resolved') {
-      return `<div class="report-card fade-in" id="card-${r.id}" style="animation-delay:${i*0.04}s;cursor:default">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
-          <div>
-            <div class="report-meta" style="margin-bottom:6px">
-              <span class="badge badge-resolved">✅ 已解決</span>
-              <span style="font-size:11px;color:var(--text3);background:var(--bg3);padding:2px 9px;border-radius:10px;margin-left:6px">${r.category}</span>
-            </div>
-            <div class="report-title" style="margin-bottom:6px">${r.title}</div>
-            <div style="font-size:13px;color:var(--text2);line-height:1.7;white-space:pre-wrap">${r.description}</div>
-            ${imgRow(images, true)}
-            ${urlLink}
-            <div class="report-time" style="margin-top:8px">${time}</div>
-          </div>
-          <div style="border-left:1px solid var(--border);padding-left:16px">
-            ${r.adminReply
-              ? `<div style="font-size:12px;color:var(--green);font-weight:600;margin-bottom:8px">✅ 管理員回覆</div>
-                 <div style="font-size:13px;color:var(--text);line-height:1.7;white-space:pre-wrap">${r.adminReply}</div>
-                 ${r.resolvedAt ? `<div style="font-size:11px;color:var(--text3);margin-top:10px">解決時間：${fmtDate(r.resolvedAt)}</div>` : ''}`
-              : `<div style="font-size:13px;color:var(--text3)">（尚無回覆）</div>`}
-          </div>
-        </div>
-      </div>`;
-    }
-
-    const onclick = isAdminMode ? `onclick="selectReport('${r.id}')"` : `onclick="toggleCard('${r.id}')"`;
-    return `<div class="report-card fade-in" id="card-${r.id}" ${onclick} style="animation-delay:${i*0.04}s">
-      <div class="report-card-header">
-        <div style="flex:1;min-width:0">
-          <div class="report-meta">
-            <span class="badge badge-${r.status}">${r.status==='pending'?'⏳ 待處理':'✅ 已解決'}</span>
-            <span style="font-size:11px;color:var(--text3);background:var(--bg3);padding:2px 9px;border-radius:10px">${r.category}</span>
-          </div>
-          <div class="report-title">${r.title}</div>
-          <div class="report-preview" id="prev-${r.id}">${r.description}</div>
-          ${!isAdminMode ? urlLink : ''}
-          ${!isAdminMode ? imgRow(images, true) : ''}
-        </div>
-        <div style="text-align:right;flex-shrink:0">
-          <div class="report-time">${time}</div>
-          ${!isAdminMode ? `<div style="font-size:11px;color:var(--text3);margin-top:3px">▼ 展開</div>` : ''}
-        </div>
-      </div>
-      ${!isAdminMode ? `<div class="report-body hidden" id="body-${r.id}"><div class="report-desc">${r.description}</div></div>` : ''}
-    </div>`;
-  }
-
-  // ── DETAIL PANEL ─────────────────────────
-  function renderDetail(r) {
-    const images = r.images || [];
-    registerImgCache(images);
-    document.getElementById('detail-panel').innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-        <h3 style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600">回報詳情</h3>
+    $('detail-panel').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3>回報詳情</h3>
         <button class="btn btn-ghost btn-sm" onclick="clearDetail()">✕</button>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-        <span class="badge badge-${r.status}">${r.status==='pending'?'⏳ 待處理':'✅ 已解決'}</span>
-        <span style="font-size:12px;color:var(--text3);background:var(--bg3);padding:3px 10px;border-radius:10px">${r.category}</span>
-      </div>
-      <h4 style="font-size:15px;font-weight:600;margin-bottom:8px">${r.title}</h4>
-      <p style="font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:16px;white-space:pre-wrap">${r.description}</p>
-      ${images.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">${images.map((u,idx)=>`<img src="${u}" style="max-width:100%;max-height:160px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer" onclick="openLightbox(window._imgCache['${images[0]}'],${idx})">`).join('')}</div>` : ''}
-      <hr>
-      <div style="margin:14px 0">
-        <p style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">回報者資訊</p>
-        <div class="info-row"><span class="info-label">IP 位址</span><span class="info-val">${r.ip||'—'}</span></div>
-        ${r.ipv4 ? `<div class="info-row"><span class="info-label">IPv4</span><span class="info-val">${r.ipv4}</span></div>` : ''}
-        ${r.ipv6 ? `<div class="info-row"><span class="info-label">IPv6</span><span class="info-val">${r.ipv6}</span></div>` : ''}
-        <div class="info-row"><span class="info-label">城市</span><span class="info-val">${r.location?.city||'—'}</span></div>
-        <div class="info-row"><span class="info-label">地區</span><span class="info-val">${r.location?.region||'—'}</span></div>
-        <div class="info-row"><span class="info-label">國家</span><span class="info-val">${r.location?.country||'—'}</span></div>
-        ${r.url ? `<div class="info-row"><span class="info-label">相關網頁</span><span class="info-val"><a href="${r.url.startsWith('http')?r.url:'https://'+r.url}" target="_blank" style="color:var(--accent)">${r.url}</a></span></div>` : ''}
+      <div class="badges">${statusBadge(r)}${targetBadge(r)}<span class="badge b-cat">${esc(r.category || '')}</span></div>
+      <h4 style="font-size:16.5px;font-weight:700;margin-bottom:7px">${esc(r.title || '')}</h4>
+      <p style="font-size:14.5px;color:var(--text2);white-space:pre-wrap;word-break:break-word">${esc(r.description || '')}</p>
+      ${images.length ? `<div class="thumbs">${images.map((u,idx) => `<img src="${esc(u)}" alt="附件圖片" onclick="openLightboxById('${r.id}',${idx})">`).join('')}</div>` : ''}
+      <p class="sec-label">回報者資訊</p>
+      <div>
+        <div class="info-row"><span class="info-label">IP 位址</span><span class="info-val mono">${esc(r.ip || '—')}</span></div>
+        ${r.ipv4 ? `<div class="info-row"><span class="info-label">IPv4</span><span class="info-val mono">${esc(r.ipv4)}</span></div>` : ''}
+        ${r.ipv6 ? `<div class="info-row"><span class="info-label">IPv6</span><span class="info-val mono">${esc(r.ipv6)}</span></div>` : ''}
+        <div class="info-row"><span class="info-label">城市</span><span class="info-val">${esc(r.location?.city || '—')}</span></div>
+        <div class="info-row"><span class="info-label">地區</span><span class="info-val">${esc(r.location?.region || '—')}</span></div>
+        <div class="info-row"><span class="info-label">國家</span><span class="info-val">${esc(r.location?.country || '—')}</span></div>
+        ${r.url ? `<div class="info-row"><span class="info-label">相關網頁</span><span class="info-val">${urlHTML(r) || esc(r.url)}</span></div>` : ''}
         <div class="info-row"><span class="info-label">提交時間</span><span class="info-val">${fmtDate(r.createdAt)}</span></div>
         ${r.resolvedAt ? `<div class="info-row"><span class="info-label">解決時間</span><span class="info-val">${fmtDate(r.resolvedAt)}</span></div>` : ''}
       </div>
-      <hr>
-      <div style="margin-top:14px">
-        <p style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">管理員回覆</p>
-        <textarea id="reply-input" style="min-height:90px;margin-bottom:10px" placeholder="輸入回覆內容…">${r.adminReply||''}</textarea>
-        <div style="display:flex;gap:8px">
-          ${r.status==='pending' ? `<button class="btn btn-success" style="flex:1;justify-content:center" onclick="resolveReport('${r.id}')">✅ 標記已解決</button>` : ''}
-          <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="saveReply('${r.id}')">💾 ${r.status==='resolved'?'更新回覆':'儲存'}</button>
-        </div>
-        <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:8px;color:var(--red);border-color:rgba(248,81,73,.3)" onclick="deleteReport('${r.id}')">🗑️ 永久刪除此回報</button>
-      </div>`;
+      <p class="sec-label">管理員回覆</p>
+      <textarea class="t" id="reply-input" style="min-height:90px;margin-bottom:10px" placeholder="輸入回覆內容…">${esc(r.adminReply || '')}</textarea>
+      <div style="display:flex;gap:8px">
+        ${r.status === 'pending' ? `<button class="btn btn-success" style="flex:1;justify-content:center" onclick="resolveReport('${r.id}')">✅ 標記已解決</button>` : ''}
+        <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="saveReply('${r.id}')">💾 ${r.status==='resolved'?'更新回覆':'儲存'}</button>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:8px;color:var(--red);border-color:color-mix(in srgb,var(--red) 35%,transparent)" onclick="deleteReport('${r.id}')">🗑️ 永久刪除此回報</button>`;
   }
-
-  window.clearDetail = function() {
-    document.getElementById('detail-panel').innerHTML = '<div class="empty" style="padding:40px 0"><div class="empty-icon">👈</div><p style="font-size:13px">點擊左側回報查看詳情</p></div>';
+  window.clearDetail = function(){
+    $('detail-panel').innerHTML = '<div class="empty" style="padding:36px 0"><div class="e-ico">👈</div><p style="font-size:13.5px">點擊左側回報查看詳情</p></div>';
     selectedId = null;
+    document.querySelectorAll('#admin-list .rcard').forEach(c => c.style.borderColor = '');
   };
-
-  window.resolveReport = async function(id) {
-    const reply = document.getElementById('reply-input').value.trim();
-    if (!reply) { toast('請填寫回覆內容', 'err'); return; }
-    try {
+  window.resolveReport = async function(id){
+    const reply = $('reply-input').value.trim();
+    if(!reply){ toast('請填寫回覆內容', 'err'); return; }
+    try{
       await updateDoc(doc(db,'reports',id), { adminReply: reply, status:'resolved', resolvedAt: serverTimestamp() });
       toast('已標記為已解決');
       await loadAdmin();
       const r = adminReports.find(x => x.id === id);
-      if (r) renderDetail(r);
-    } catch { toast('操作失敗', 'err'); }
+      if(r) renderDetail(r);
+    }catch(e){ toast('操作失敗', 'err'); }
   };
-
-  window.saveReply = async function(id) {
-    const reply = document.getElementById('reply-input').value;
-    try { await updateDoc(doc(db,'reports',id), { adminReply: reply }); toast('回覆已儲存'); await loadAdmin(); }
-    catch { toast('儲存失敗', 'err'); }
+  window.saveReply = async function(id){
+    const reply = $('reply-input').value;
+    try{
+      await updateDoc(doc(db,'reports',id), { adminReply: reply });
+      toast('回覆已儲存');
+      await loadAdmin();
+      const r = adminReports.find(x => x.id === id);
+      if(r) renderDetail(r);
+    }catch(e){ toast('儲存失敗', 'err'); }
   };
-
-  window.deleteReport = async function(id) {
-    if (!confirm('確定要永久刪除這則回報嗎？此操作無法復原。')) return;
-    try {
+  window.deleteReport = async function(id){
+    if(!confirm('確定要永久刪除這則回報嗎？此操作無法復原。')) return;
+    try{
       await deleteDoc(doc(db,'reports',id));
       toast('已永久刪除');
-      document.getElementById('detail-panel').innerHTML = '<div class="empty" style="padding:40px 0"><div class="empty-icon">👈</div><p style="font-size:13px">點擊左側回報查看詳情</p></div>';
-      selectedId = null;
+      clearDetail();
       await loadAdmin();
-    } catch(e) { console.error(e); toast('刪除失敗', 'err'); }
+    }catch(e){ console.error(e); toast('刪除失敗', 'err'); }
   };
 
-  window.setAdminTab = function(tab) {};
-
-  // ── ANALYTICS ────────────────────────────
-  window.loadAnalytics = async function() {
-    if (!isAdmin()) return;
-    document.getElementById('analytics-content').innerHTML = '<div style="text-align:center;padding:60px"><div class="spinner" style="width:28px;height:28px;border-width:3px;margin:0 auto"></div></div>';
+  // ── ANALYTICS ──
+  window.loadAnalytics = async function(){
+    if(!isAdmin()) return;
+    $('analytics-content').innerHTML = '<div style="text-align:center;padding:60px"><div class="spinner" style="width:28px;height:28px;border-width:3px"></div></div>';
     const snap = await getDocs(collection(db,'reports'));
     renderAnalytics(snap.docs.map(d => ({ id:d.id, ...d.data() })));
   };
-
-  function renderAnalytics(reports) {
+  function renderAnalytics(reports){
     const total = reports.length;
-    if (!total) { document.getElementById('analytics-content').innerHTML = '<div class="empty"><div class="empty-icon">📭</div><p>還沒有足夠的資料</p></div>'; return; }
-    const countryMap={}, regionMap={}, cityMap={}, catMap={};
-    const hourMap=Array(24).fill(0), dayMap=Array(7).fill(0);
+    if(!total){ $('analytics-content').innerHTML = '<div class="empty"><div class="e-ico">📭</div>還沒有足夠的資料</div>'; return; }
+    const countryMap={}, regionMap={}, cityMap={}, catMap={}, typeMap={}, targetMap={};
+    const hourMap = Array(24).fill(0), dayMap = Array(7).fill(0);
+    let resolveMs = 0, resolveN = 0;
     reports.forEach(r => {
-      const c=r.location?.country||'未知', rg=r.location?.region||'未知', ct=r.location?.city||'未知', ca=r.category||'未知';
-      countryMap[c]=(countryMap[c]||0)+1; regionMap[rg]=(regionMap[rg]||0)+1;
-      cityMap[ct]=(cityMap[ct]||0)+1; catMap[ca]=(catMap[ca]||0)+1;
-      const ts=r.createdAt?.toDate(); if(ts){hourMap[ts.getHours()]++;dayMap[ts.getDay()]++;}
+      const c = r.location?.country || '未知', rg = r.location?.region || '未知', ct = r.location?.city || '未知', ca = r.category || '未知';
+      countryMap[c] = (countryMap[c]||0)+1; regionMap[rg] = (regionMap[rg]||0)+1;
+      cityMap[ct] = (cityMap[ct]||0)+1; catMap[ca] = (catMap[ca]||0)+1;
+      const tl = TYPE_LABEL[r.targetType] || '未分類';
+      typeMap[tl] = (typeMap[tl]||0)+1;
+      const tg = r.target || '未分類對象';
+      targetMap[tg] = (targetMap[tg]||0)+1;
+      const ts = r.createdAt?.toDate();
+      if(ts){ hourMap[ts.getHours()]++; dayMap[ts.getDay()]++; }
+      const rs = r.resolvedAt?.toDate();
+      if(ts && rs){ resolveMs += (rs - ts); resolveN++; }
     });
-    const countryTop=Object.entries(countryMap).sort((a,b)=>b[1]-a[1]);
-    const regionTop=Object.entries(regionMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
-    const cityTop=Object.entries(cityMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
-    const catTop=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
-    const hasV4=reports.filter(r=>r.ipv4).length, hasV6=reports.filter(r=>r.ipv6).length;
-    const uniqueIPs=new Set(reports.map(r=>r.ip).filter(Boolean)).size;
-    const resolved=reports.filter(r=>r.status==='resolved').length;
-    const resolveRate=Math.round(resolved/total*100);
-    const peakHour=hourMap.indexOf(Math.max(...hourMap));
-    const maxHour=Math.max(...hourMap), maxDay=Math.max(...dayMap);
-    const dayNames=['日','一','二','三','四','五','六'];
-    function bar(val,max,color='var(--accent)'){const pct=max>0?Math.round(val/max*100):0;return`<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;height:6px;background:var(--border);border-radius:3px"><div style="width:${pct}%;height:100%;background:${color};border-radius:3px"></div></div><span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);width:30px;text-align:right">${val}</span></div>`;}
-    document.getElementById('analytics-content').innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px">
-        ${[['👥','獨立 IP 數',uniqueIPs,'var(--accent)'],['📊','總回報數',total,'var(--text)'],['✅','解決率',resolveRate+'%','var(--green)'],['⏰','回報高峰',peakHour+':00','var(--orange)'],['🌐','IPv4 記錄',hasV4,'var(--accent)'],['🔗','IPv6 記錄',hasV6,'var(--text2)']].map(([icon,label,val,color])=>`<div class="card" style="text-align:center;padding:16px"><div style="font-size:22px;margin-bottom:6px">${icon}</div><div style="font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:600;color:${color}">${val}</div><div style="font-size:12px;color:var(--text3);margin-top:4px">${label}</div></div>`).join('')}
+    const top = m => Object.entries(m).sort((a,b) => b[1]-a[1]);
+    const countryTop = top(countryMap), regionTop = top(regionMap).slice(0,8), cityTop = top(cityMap).slice(0,8);
+    const catTop = top(catMap), typeTop = top(typeMap), targetTop = top(targetMap).slice(0,8);
+    const hasV4 = reports.filter(r => r.ipv4).length, hasV6 = reports.filter(r => r.ipv6).length;
+    const uniqueIPs = new Set(reports.map(r => r.ip).filter(Boolean)).size;
+    const resolved = reports.filter(r => r.status === 'resolved').length;
+    const resolveRate = Math.round(resolved/total*100);
+    const avgHours = resolveN ? (resolveMs/resolveN/3600000) : 0;
+    const avgText = resolveN ? (avgHours >= 24 ? (avgHours/24).toFixed(1) + ' 天' : avgHours.toFixed(1) + ' 小時') : '—';
+    const peakHour = hourMap.indexOf(Math.max(...hourMap));
+    const maxHour = Math.max(...hourMap), maxDay = Math.max(...dayMap);
+    const dayNames = ['日','一','二','三','四','五','六'];
+    function bar(val, max, color){
+      const pct = max > 0 ? Math.round(val/max*100) : 0;
+      return `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>`;
+    }
+    function panel(title, rows, color, fmt){
+      if(!rows.length) return '';
+      const max = rows[0][1];
+      return `<div class="ana-panel"><h4>${title}</h4>${rows.map(([n,c]) =>
+        `<div class="bar-row"><div class="bl"><span>${esc(n)}</span><span>${fmt(c)}</span></div>${bar(c, max, color)}</div>`).join('')}</div>`;
+    }
+    $('analytics-content').innerHTML = `
+      <div class="ana-grid">
+        ${[['👥','獨立 IP 數',uniqueIPs,'var(--accent)'],['📊','總回報數',total,'var(--text)'],['✅','解決率',resolveRate+'%','var(--green)'],['⏱️','平均解決時間',avgText,'var(--green)'],['⏰','回報高峰',peakHour+':00','var(--orange)'],['🌐','IPv4 記錄',hasV4,'var(--accent)'],['🔗','IPv6 記錄',hasV6,'var(--text2)']]
+          .map(([icon,label,val,color]) => `<div class="ana-card"><div class="ai">${icon}</div><div class="av" style="color:${color}">${val}</div><div class="al">${label}</div></div>`).join('')}
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
-        <div class="card"><p style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">🌍 國家分佈</p>${countryTop.map(([n,c])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px">${n}</span><span style="font-size:12px;color:var(--text3)">${Math.round(c/total*100)}%</span></div>${bar(c,countryTop[0][1],'var(--accent)')}</div>`).join('')}</div>
-        <div class="card"><p style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">🗺️ 地區分佈</p>${regionTop.map(([n,c])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px">${n}</span><span style="font-size:12px;color:var(--text3)">${c} 筆</span></div>${bar(c,regionTop[0][1],'var(--orange)')}</div>`).join('')}</div>
+      <div class="ana-cols">
+        ${panel('🎯 問題類型（網站／App／其他）', typeTop, 'var(--accent)', c => Math.round(c/total*100) + '%')}
+        ${panel('🎯 問題對象排行', targetTop, 'var(--accent2)', c => c + ' 筆')}
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
-        <div class="card"><p style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">🏙️ 城市分佈</p>${cityTop.map(([n,c],i)=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px"><span style="color:var(--text3);font-size:11px;margin-right:6px">#${i+1}</span>${n}</span><span style="font-size:12px;color:var(--text3)">${c} 筆</span></div>${bar(c,cityTop[0][1],'var(--green)')}</div>`).join('')}</div>
-        <div class="card"><p style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px">🏷️ 問題分類</p>${catTop.map(([n,c])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px">${n}</span><span style="font-size:12px;color:var(--text3)">${Math.round(c/total*100)}%</span></div>${bar(c,catTop[0][1])}</div>`).join('')}</div>
+      <div class="ana-cols">
+        ${panel('🏷️ 問題分類', catTop, 'var(--accent)', c => Math.round(c/total*100) + '%')}
+        ${panel('🌍 國家分佈', countryTop, 'var(--orange)', c => Math.round(c/total*100) + '%')}
       </div>
-      <div class="card" style="margin-bottom:16px">
-        <p style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px">⏰ 24 小時回報分佈</p>
-        <div style="display:flex;align-items:flex-end;gap:3px;height:60px">${hourMap.map((v,h)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center" title="${h}:00 - ${v}筆"><div style="height:${maxHour>0?Math.max(4,Math.round(v/maxHour*60))+'px':'4px'};width:100%;background:var(--accent);border-radius:2px 2px 0 0;opacity:${v>0?1:0.15}"></div></div>`).join('')}</div>
-        <div style="display:flex;justify-content:space-between;margin-top:6px">${[0,3,6,9,12,15,18,21].map(h=>`<span style="font-size:10px;color:var(--text3);font-family:'IBM Plex Mono',monospace">${h}:00</span>`).join('')}</div>
+      <div class="ana-cols">
+        ${panel('🗺️ 地區分佈', regionTop, 'var(--orange)', c => c + ' 筆')}
+        ${panel('🏙️ 城市分佈', cityTop, 'var(--green)', c => c + ' 筆')}
       </div>
-      <div class="card">
-        <p style="font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:16px">📅 星期回報分佈</p>
-        <div style="display:flex;gap:8px">${dayMap.map((v,i)=>`<div style="flex:1;text-align:center"><div style="font-size:12px;color:var(--text3);margin-bottom:8px">週${dayNames[i]}</div><div style="height:60px;background:var(--bg3);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden"><div style="width:100%;height:${maxDay>0?Math.max(4,Math.round(v/maxDay*100))+'%':'4px'};background:${v===maxDay&&maxDay>0?'var(--accent)':'var(--border2)'};border-radius:2px"></div></div><div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--text2);margin-top:6px">${v}</div></div>`).join('')}
-        </div>
+      <div class="ana-panel" style="margin-bottom:14px">
+        <h4>⏰ 24 小時回報分佈</h4>
+        <div class="hour-chart">${hourMap.map((v,h) => `<div class="hb" title="${h}:00 - ${v} 筆" style="height:${maxHour>0?Math.max(4,Math.round(v/maxHour*64))+'px':'4px'};opacity:${v>0?1:0.15}"></div>`).join('')}</div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px">${[0,3,6,9,12,15,18,21].map(h => `<span style="font-size:10px;color:var(--text3)" class="mono">${h}:00</span>`).join('')}</div>
+      </div>
+      <div class="ana-panel">
+        <h4>📅 星期回報分佈</h4>
+        <div class="day-chart">${dayMap.map((v,i) => `<div class="dc"><div style="font-size:12px;color:var(--text3);margin-bottom:7px">週${dayNames[i]}</div><div class="dtrack"><div class="dfill" style="height:${maxDay>0?Math.max(4,Math.round(v/maxDay*100))+'%':'4px'};background:${v===maxDay&&maxDay>0?'var(--accent)':'var(--border2)'}"></div></div><div class="mono" style="font-size:12px;color:var(--text2);margin-top:6px">${v}</div></div>`).join('')}</div>
       </div>`;
   }
+
+  // ── URL 預選：?type=app&target=批踢通 App&url=... ──
+  (function(){
+    const p = new URLSearchParams(location.search);
+    const t = p.get('type'), tg = p.get('target'), u = p.get('url');
+    if(t && TARGETS[t]){
+      const card = document.querySelector(`.type-card[data-type="${t}"]`);
+      if(card) selectType(t, card);
+      if(tg){
+        const chip = [...document.querySelectorAll('#target-zone .chip')].find(c => c.textContent === tg);
+        if(chip) selectTarget(tg, chip);
+      }
+      showPage('report');
+    }
+    if(u) $('r-url').value = u;
+  })();
+
+  buildCats();
 </script>
 </body>
 </html>
